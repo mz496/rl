@@ -11,6 +11,10 @@ What this is:
 
 Toy implementations of model-free policy optimization algorithms common in LLM training/
 
+## Inspirations
+- [Spinning Up in Deep RL](https://spinningup.openai.com/en/latest/index.html) from OpenAI
+- [Interactive KL divergence visualization](https://robotchinwag.com/posts/kl-divergence-visualisation/)
+
 ## Lab notebook
 
 TODO:
