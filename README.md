@@ -13,6 +13,8 @@ Toy implementations of model-free policy optimization algorithms common in LLM t
 
 ## Inspirations
 - [Spinning Up in Deep RL](https://spinningup.openai.com/en/latest/index.html) from OpenAI
+- [RLHF book](https://rlhfbook.com)
+- [Stanford CS224R W26 Lectures 1-4](https://cs224r.stanford.edu/)
 - [Interactive KL divergence visualization](https://robotchinwag.com/posts/kl-divergence-visualisation/)
 
 ## Lab notebook
