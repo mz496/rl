@@ -1,0 +1,42 @@
+
+from abc import ABC, abstractmethod
+
+from torch import nn
+
+
+type Reward = float
+
+class Env[ActType, ObsType](ABC):
+    def __init__(self):
+        pass
+
+    @abstractmethod
+    def step(self, action: ActType) -> tuple[ObsType, Reward, bool]:
+        """
+        Takes this action in the environment.
+
+        Returns:
+        - the observation after the action is taken
+        - the reward of the action
+        - whether the action is terminal. If so, the user must call reset().
+        """
+        pass
+
+    @abstractmethod
+    def reset(self) -> None:
+        """Resets the environment to an initial state."""
+        pass
+
+    @abstractmethod
+    def reward(self, trajectory: list[tuple[ObsType, ActType]]) -> Reward:
+        """The reward for this trajectory."""
+        pass
+
+class Policy(nn.Module):
+    """
+    Selects a next action given a state.
+    
+    Subclasses nn.Module so that this supports neural nets,
+    even though for simpler policies we could use a single Tensor with requires_grad=True
+    """
+    pass
