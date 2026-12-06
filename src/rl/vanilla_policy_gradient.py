@@ -128,9 +128,10 @@ def train():
         optimizer.step()
 
 
+def main():
+    p = TabularPolicy(nS=5,nA=10)
+    cat: torch.distributions.categorical.Categorical = p(torch.tensor([1,2,3]))
+    print(cat.sample())
 
-p = TabularPolicy(nS=5,nA=10)
-cat: torch.distributions.categorical.Categorical = p(torch.tensor([1,2,3]))
-cat.sample()
-
-
+if __name__=="__main__":
+    main()
