@@ -7,18 +7,60 @@
 > 2. [[repo]](https://github.com/mz496/gpt) Transformers (attention; tokenization; finetuning)
 > 3. [here] Reinforcement learning (classical; RLHF; RLVR)
 
-What this is:
-
-Toy implementations of model-free policy optimization algorithms common in LLM training/
+What this is: Another opinionated simple guide to spinning up in deep RL.
 
 ## Inspirations
+
+### Resources
 - [Spinning Up in Deep RL](https://spinningup.openai.com/en/latest/index.html) from OpenAI
+    - Pros
+        - Math is good
+    - Cons
+        - Slightly dated. Algos presented as just plain Python code, no progression to PyTorch etc. No DPO, GRPO.
 - [RLHF book](https://rlhfbook.com)
+    - Pros
+        - Modern code samples such as these [policy gradient loss implementations](https://github.com/natolambert/rlhf-book/blob/16032332a01bf2eaf9d5cee61ba1344cae68f8cc/code/policy_gradients/loss.py)
+    - Cons
+        - Math in the textbook occasionally appears unmotivated/notation a bit unclear
 - [Stanford CS224R W26 Lectures 1-4](https://cs224r.stanford.edu/)
+    - Pros
+        - Good diagrams, examples, and labeling with color especially
+    - Cons
+        - No code
+- [ARENA Chapter 2](https://learn.arena.education/chapter2_rl/22_vpg)
+    - Pros
+        - Guided progression
+    - Cons
+        - Guided progression is too straight-shotty: a lot of "here is your next step, now implement this well-scoped task" but not motivated strongly enough. Likely to result in complete implementations that a student doesn't actually understand
+- *Grokking Reinforcement Learning* book - only skimmed, but my impression is:
+    - Pros
+        - Great diagrams, prose, and explanations
+    - Cons
+        - Stays too long in tabular/MDP RL and doesn't actually hit modern techniques
+- Lilian Weng post: only skimmed, looks very mathy.
+
+### Other
 - [Interactive KL divergence visualization](https://robotchinwag.com/posts/kl-divergence-visualisation/)
 
 ## Lab notebook
 
-TODO:
-- Start with a one-turn bandit; implement REINFORCE, DPO, PPO, GRPO.
+Currently working on a learning path to simply, deeply understanding and implementing a few common RL algorithms REINFORCE, PPO, GRPO, DPO.
+
+Principles:
+- Start from first principles. If there is a generalization, introduce it as early as possible. (e.g. Schulman 2015).
+- Change one thing at once.
+- Consistent, standard notation that matches papers in the wild. This was my biggest gripe with Claude, where the default notation doesn't match papers in the wild, and it doesn't cite sources by default. You should be able to digest an RL paper after going through the progression.
+
+Current outline (🔴 = not started, 🟡 = in progress, 🟢 = done)
+- 🔴 MDPs that can be solved without RL (say with just plain dynamic programming)
+- 🔴 Achieving parity on MDPs with DQN
+- 🟡 Achieving parity on MDPs with VPG, plain Python
+- 🔴Achieving parity with Pytorch
+- 🔴 Extending to more complex environments, migrating to `gymnasium`'s environments
+  - 🔴 MDP games (FrozenLake)
+  - 🔴 Continuous (CartPole)
+- 🔴 Extending to LLMs by modifying the return fn to implement other algos (PPO, GRPO, ...)
+  - 🔴 Modifying the RL objective to implement other algos (DPO, ...)
+
+(How is it possible to start in the middle? I started on this with the intent of understanding REINFORCE/PPO/GRPO/DPO and realized I landed in the midst of a very complex field 😅)
 

@@ -23,8 +23,8 @@ class Env[ActType, ObsType](ABC):
         pass
 
     @abstractmethod
-    def reset(self) -> None:
-        """Resets the environment to an initial state."""
+    def reset(self) -> ObsType:
+        """Resets the environment to an initial state and returns it."""
         pass
 
     @abstractmethod
