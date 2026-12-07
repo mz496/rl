@@ -1,5 +1,4 @@
 from typing import override
-import random
 
 from src.rl.core import Env, Reward
 
@@ -10,7 +9,8 @@ class TwoStepEnv(Env[int, int]):
     
     Each step is one of `nS` states from `(s_1, s_2, ..., s_nS)`, and every state can transition to every other state.
 
-    The "RL observation space" is technically then sequences of "MDP states", for example, (s_3,) after 1 step and (s_3, s_5) after 2 steps.
+    The "RL observation space" is technically then sequences of "MDP states".
+    For example, (START_STATE, s_3) after 1 step and (START_STATE, s_3, s_5) after 2 steps.
 
     This is intentionally constructed like a very simple language model task with verifiable rewards:
     - there are |vocab_size| tokens, and each action is a choice over tokens.
@@ -20,11 +20,14 @@ class TwoStepEnv(Env[int, int]):
     """
     
     def __init__(self):
-        self.nS = 4
-        """Number of MDP states"""
+        self.nS = 5
+        """Number of MDP states 0-3, plus one (START_STATE) as a starting state."""
+
+        self.START_STATE = 4
+        """The special starting state."""
 
         self.nA = 4
-        """Number of actions. Equal to the number of MDP states as an action is just a choice of next state."""
+        """Number of actions 0-3. Equal to the number of MDP states as an action is just a choice of next state."""
 
         self.obs: list[int] = []
         """
@@ -47,17 +50,24 @@ class TwoStepEnv(Env[int, int]):
     def step(self, action: int) -> tuple[int, Reward, bool]:
         if not (0 <= action and action < self.nA):
             raise ValueError(f"action out of range: {action} not in [0,{self.nA})")
-        if len(self.obs) == 2:
-            return self.obs[-1], self.RETURN[self.obs[0]][self.obs[1]], True
-        else:
+        elif len(self.obs) == 1:
             # Next state is equivalent to the action index.
             self.obs.append(action)
             return self.obs[-1], 0, False
+        elif len(self.obs) == 2:
+            # Next state is equivalent to the action index.
+            self.obs.append(action)
+            # Episode complete; read the table to get the return.
+            return self.obs[-1], self.RETURN[self.obs[1]][self.obs[2]], True
+        elif len(self.obs) == 3:
+            raise RuntimeError("episode over, call reset()")
+        else:
+            raise RuntimeError("invalid state, obs should always have at least the start state (should never reach this)")
 
     @override
     def reset(self) -> int:
-        self.states = []
-        return random.choice(range(self.nS))
+        self.obs = [self.START_STATE]
+        return self.START_STATE
 
     @override
     def reward(self, trajectory: list[tuple[int, int]]) -> Reward:
