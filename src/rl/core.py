@@ -2,6 +2,7 @@
 from abc import ABC, abstractmethod
 
 from torch import nn
+import torch
 
 
 type Reward = float
@@ -39,4 +40,8 @@ class Policy(nn.Module):
     Subclasses nn.Module so that this supports neural nets,
     even though for simpler policies we could use a single Tensor with requires_grad=True
     """
-    pass
+
+    @abstractmethod
+    def forward(self, obs: torch.Tensor) -> torch.distributions.Distribution:
+        """Takes a batch of observations and returns a distribution over actions."""
+        pass

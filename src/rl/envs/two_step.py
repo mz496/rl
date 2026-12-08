@@ -38,9 +38,9 @@ class TwoStepEnv(Env[int, int]):
 
         self.RETURN = [
             [10,0,0,0],
-            [4,4,4,4],
-            [1,1,1,1],
-            [1,1,1,1]
+            [3,4,2,1],
+            [1.1,1.2,1.3,1.4],
+            [1.4,1.3,1.2,1.1]
         ]
         """
         [i][j] is the return after taking two steps i, j.

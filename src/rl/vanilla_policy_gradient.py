@@ -35,33 +35,43 @@ class TabularPolicy(Policy):
             raise ValueError(f"obs has a value not in [0, {self.nS}): {obs}")
         
         return torch.distributions.categorical.Categorical(logits=self.logits[obs])
+    
+    @override
+    def __repr__(self):
+        return f"{self.logits.detach()}"
 
 
 def get_action(policy: nn.Module, obs: torch.Tensor):
     return policy(obs).sample().item()
 
-def compute_loss(obs: torch.Tensor, act: torch.Tensor, weights: torch.Tensor) -> torch.Tensor:
+def compute_loss(policy: Policy, obs: torch.Tensor, act: torch.Tensor, weights: torch.Tensor) -> torch.Tensor:
     """
-    Computes the value of the loss
+    Computes the loss for the J(theta) surrogate.
     
-    Each of obs, act, weights has one value per step across all episodes, in one flat list.
+    Each of obs, act, weights has one value per step across all episodes in flat lists. For example:
+
+    o_1_1, o_2_1, o_3_1, ..., o_|e1|_1, o_1_2, o_2_2, o_3_2, ..., o_|e2|_2, ..., o_|eN|_N
+
+    This lets us do an elementwise product instead of the double-sum (sum_t [logp_t]) * (sum_t [weight_t])
 
     TODO: Implement pytorchified version, as in RLHFBook.
 
     """
-    # TODO: Implement.
-    return torch.tensor([])
+    logp = policy(obs).log_prob(act)
+    return -(logp * weights).mean()
 
 LEARNING_RATE = 1e-3
 
 # See also:
 # https://docs.pytorch.org/docs/2.15/distributions.html#torch.distributions.categorical.Categorical
 N_EPOCHS = 100
-BATCH_SIZE = 10
+BATCH_SIZE = 5
 def train():
     env = TwoStepEnv()
     policy = TabularPolicy(env.nS, env.nA)
+    optimizer = torch.optim.Adam(policy.parameters(), LEARNING_RATE)
     for i in range(N_EPOCHS):
+        print(f"epoch {i} start")
         # Note that in each of these, there is one value per step across all episodes, in one flat list.
         batch_obs: list[int] = []
         batch_acts: list[int] = []
@@ -79,7 +89,7 @@ def train():
         # Sample a batch of episodes (trajectories) according to the policy
         while True:
             # Save obs
-            batch_obs.append(ep_obs.copy())
+            batch_obs.append(ep_obs)
 
             # Act in the environment, getting a new observation and reward in the process
             act = get_action(policy, torch.as_tensor(ep_obs, dtype=torch.int32))
@@ -97,10 +107,6 @@ def train():
 
                 # Weight the rewards.
                 batch_weights += [ep_ret] * ep_len
-                print("episode done")
-                print(batch_obs)
-                print(batch_acts)
-                print(batch_weights)
 
                 # Append one reward for every step of this episode.
                 batch_rets.append(ep_ret)
@@ -119,21 +125,21 @@ def train():
 
 
         # Update policy
-        optimizer = torch.optim.Adam(policy.parameters(), LEARNING_RATE)
         optimizer.zero_grad()
         loss = compute_loss(
+            policy,
             torch.as_tensor(batch_obs, dtype=torch.int32),
             torch.as_tensor(batch_acts, dtype=torch.int32),
             torch.as_tensor(batch_weights, dtype=torch.float32)
         )
         loss.backward()
+        print(f"loss: {loss.item()}")
+        print(policy)
         optimizer.step()
 
 
 def main():
-    p = TabularPolicy(nS=5,nA=10)
-    cat: torch.distributions.categorical.Categorical = p(torch.tensor([1,2,3]))
-    print(cat.sample())
+    train()
 
 if __name__=="__main__":
     main()
