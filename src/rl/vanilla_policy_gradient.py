@@ -4,6 +4,7 @@ from torch import nn
 from gymnasium import spaces
 
 from src.rl.core import Env, Policy, Reward
+from src.rl.envs.bandit import BanditEnv
 from src.rl.envs.two_step import TwoStepEnv
 
 
@@ -67,7 +68,8 @@ LEARNING_RATE = 1e-3
 N_EPOCHS = 100
 BATCH_SIZE = 5
 def train():
-    env = TwoStepEnv()
+    #env = TwoStepEnv()
+    env = BanditEnv()
     policy = TabularPolicy(env.nS, env.nA)
     optimizer = torch.optim.Adam(policy.parameters(), LEARNING_RATE)
     for i in range(N_EPOCHS):
