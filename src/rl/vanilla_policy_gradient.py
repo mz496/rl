@@ -1,6 +1,7 @@
 from typing import Any, override
 import torch
 from torch import nn
+from torch.utils.tensorboard import SummaryWriter
 from gymnasium import spaces
 
 from src.rl.core import Env, Policy, Reward
@@ -72,8 +73,8 @@ def train():
     env = BanditEnv()
     policy = TabularPolicy(env.nS, env.nA)
     optimizer = torch.optim.Adam(policy.parameters(), LEARNING_RATE)
+    writer = SummaryWriter()
     for i in range(N_EPOCHS):
-        print(f"epoch {i} start")
         # Note that in each of these, there is one value per step across all episodes, in one flat list.
         batch_obs: list[int] = []
         batch_acts: list[int] = []
@@ -135,8 +136,20 @@ def train():
             torch.as_tensor(batch_weights, dtype=torch.float32)
         )
         loss.backward()
-        print(f"loss: {loss.item()}")
-        print(policy)
+
+        # Print summary stats for this epoch
+        # The softmax probabilities that this batch reports, on the latest policy, averaged across each obs in the batch.
+        # batch_obs: [n_steps] (for the number of steps accumulated)
+        probs_batch = policy(torch.as_tensor(batch_obs)).probs # [n_steps, nA]
+        probs = probs_batch.mean(dim=0).detach() # [nA]
+        # The running mean as we continue to add new values
+        mean_ret = sum(batch_rets) / len(batch_rets)
+        print(f"{i:4d} ret={mean_ret:.2f} " + " ".join(f"{p:.2f}" for p in probs))
+
+        writer.add_scalar("return/mean", mean_ret, i)
+        for a, p in enumerate(probs):
+            writer.add_scalar(f"prob/action_{a}", p.item(), i)
+
         optimizer.step()
 
 

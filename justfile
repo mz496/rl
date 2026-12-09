@@ -8,3 +8,7 @@ test:
 # forward args to pytest, e.g. `just pytest -s test/rl/envs -k two_step`
 pytest *args:
     uv run pytest {{args}}
+
+# view training curves at http://localhost:6006
+tb:
+    uv run tensorboard --logdir runs
