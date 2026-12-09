@@ -12,6 +12,16 @@ What this is: Another opinionated simple guide to spinning up in deep RL.
 ## Inspirations
 
 ### Resources
+- [Sutton and Barto, *Reinforcement Learning, An Introduction*, 2nd ed. (2015)](https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf). Have not read in depth yet past ch 2; impressions so far:
+    - Pros
+        - Strong mathematical foundation, good notation in here and where I took the tabular structure inspiration.
+    - Cons
+        - Quite dense, not code-focused
+- Morales, *Grokking Reinforcement Learning* (2020). Have not read in depth yet, but my impression is:
+    - Pros
+        - Great diagrams, prose, and explanations
+    - Cons
+        - Stays too long in tabular/MDP RL and doesn't actually hit modern techniques
 - [Spinning Up in Deep RL](https://spinningup.openai.com/en/latest/index.html) from OpenAI
     - Pros
         - Math is good
@@ -32,11 +42,6 @@ What this is: Another opinionated simple guide to spinning up in deep RL.
         - Guided progression
     - Cons
         - Guided progression is too straight-shotty: a lot of "here is your next step, now implement this well-scoped task" but not motivated strongly enough. Likely to result in complete implementations that a student doesn't actually understand
-- *Grokking Reinforcement Learning* book - only skimmed, but my impression is:
-    - Pros
-        - Great diagrams, prose, and explanations
-    - Cons
-        - Stays too long in tabular/MDP RL and doesn't actually hit modern techniques
 - Lilian Weng post: only skimmed, looks very mathy.
 
 ### Other
