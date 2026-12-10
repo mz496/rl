@@ -16,12 +16,12 @@ What this is: Another opinionated simple guide to spinning up in deep RL.
     - Pros
         - Strong mathematical foundation, good notation in here and where I took the tabular structure inspiration.
     - Cons
-        - Quite dense, not code-focused
+        - Quite dense, not code-focused, doesn't hit modern techniques
 - Morales, *Grokking Reinforcement Learning* (2020). Have not read in depth yet, but my impression is:
     - Pros
-        - Great diagrams, prose, and explanations
+        - Great diagrams, prose, and explanations, especially with MDPs
     - Cons
-        - Stays too long in tabular/MDP RL and doesn't actually hit modern techniques
+        - Doesn't hit modern techniques
 - [Spinning Up in Deep RL](https://spinningup.openai.com/en/latest/index.html) from OpenAI
     - Pros
         - Math is good
