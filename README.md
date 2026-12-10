@@ -12,6 +12,7 @@ What this is: Another opinionated simple guide to spinning up in deep RL.
 ## Inspirations
 
 ### Resources
+- [https://github.com/andyljones/reinforcement-learning-discord-wiki/wiki#debugging-advice](Reinforcement learning resources list): A good primer to all of the below.
 - [Sutton and Barto, *Reinforcement Learning, An Introduction*, 2nd ed. (2015)](https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf). Have not read in depth yet past ch 2; impressions so far:
     - Pros
         - Strong mathematical foundation, good notation in here and where I took the tabular structure inspiration.
@@ -53,8 +54,8 @@ Currently working on a learning path to simply, deeply understanding and impleme
 
 Principles:
 - Start from first principles. If there is a generalization, introduce it as early as possible. (e.g. Schulman 2015).
-- Change one thing at once.
-- Consistent, standard notation that matches papers in the wild. This was my biggest gripe with Claude, where the default notation doesn't match papers in the wild, and it doesn't cite sources by default. You should be able to digest an RL paper after going through the progression.
+- Change one thing at once. Crawl-walk-run.
+- Consistent, standard notation that matches papers in the wild. Claude would sometimes reuse variables or use different notation.
 
 Current outline (🔴 = not started, 🟡 = in progress, 🟢 = done)
 - 🔴 MDPs that can be solved without RL (say with just plain dynamic programming)

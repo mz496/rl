@@ -1,6 +1,7 @@
 from typing import Any, override
 import torch
 from torch import nn
+from torch.nn.utils import parameters_to_vector
 from torch.utils.tensorboard import SummaryWriter
 from gymnasium import spaces
 
@@ -36,6 +37,7 @@ class TabularPolicy(Policy):
         if not ((obs >= 0).all() and (obs < self.nS).all()):
             raise ValueError(f"obs has a value not in [0, {self.nS}): {obs}")
         
+        # https://docs.pytorch.org/docs/2.15/distributions.html#torch.distributions.categorical.Categorical
         return torch.distributions.categorical.Categorical(logits=self.logits[obs])
     
     @override
@@ -62,12 +64,9 @@ def compute_loss(policy: Policy, obs: torch.Tensor, act: torch.Tensor, weights: 
     logp = policy(obs).log_prob(act)
     return -(logp * weights).mean()
 
-LEARNING_RATE = 1e-3
-
-# See also:
-# https://docs.pytorch.org/docs/2.15/distributions.html#torch.distributions.categorical.Categorical
-N_EPOCHS = 100
-BATCH_SIZE = 5
+LEARNING_RATE = 1e-2
+N_EPOCHS = 100 # How many parameter updates to make
+BATCH_SIZE = 10 # How many episodes per epoch
 def train():
     #env = TwoStepEnv()
     env = BanditEnv()
@@ -138,19 +137,31 @@ def train():
         loss.backward()
 
         # Print summary stats for this epoch
+
         # The softmax probabilities that this batch reports, on the latest policy, averaged across each obs in the batch.
         # batch_obs: [n_steps] (for the number of steps accumulated)
-        probs_batch = policy(torch.as_tensor(batch_obs)).probs # [n_steps, nA]
-        probs = probs_batch.mean(dim=0).detach() # [nA]
+        dist: torch.distributions.Categorical = policy(torch.as_tensor(batch_obs)) # [n_steps, nA]
+        probs = dist.probs.mean(dim=0).detach() # [n_steps, nA] -> [nA]
+        # Policy entropy: 0 is deterministic, ln(nA) is uniformly random.
+        entropy = dist.entropy().mean().item()
         # The running mean as we continue to add new values
         mean_ret = sum(batch_rets) / len(batch_rets)
-        print(f"{i:4d} ret={mean_ret:.2f} " + " ".join(f"{p:.2f}" for p in probs))
 
-        writer.add_scalar("return/mean", mean_ret, i)
+        writer.add_scalar("policy/mean_return", mean_ret, i)
+        writer.add_scalar("policy/entropy", entropy, i)
         for a, p in enumerate(probs):
             writer.add_scalar(f"prob/action_{a}", p.item(), i)
 
+        params_before = parameters_to_vector(policy.parameters()).detach().clone()
+
         optimizer.step()
+
+        params_delta = parameters_to_vector(policy.parameters()).detach() - params_before
+        max_abs_delta = params_delta.abs().max().item()
+        writer.add_scalar("policy/param_update_max_abs_delta", max_abs_delta, i)
+
+        # We ideally want generally not-too-rapidly rising return, falling entropy.
+        print(f"{i:4d} ret={mean_ret:.2f} H={entropy:.3f} " + " ".join(f"{p:.2f}" for p in probs))
 
 
 def main():
