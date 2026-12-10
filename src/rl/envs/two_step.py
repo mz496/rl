@@ -7,7 +7,7 @@ class TwoStepEnv(Env[int, int]):
     """
     A Markov Decision Process (MDP) with two steps:
     
-    Each step is one of `nS` states from `(s_1, s_2, ..., s_nS)`, and every state can transition to every other state.
+    Each step is one of `n_states` states from `(s_1, s_2, ..., s_n_states)`, and every state can transition to every other state.
 
     The "RL observation space" is technically then sequences of "MDP states".
     For example, (START_STATE, s_3) after 1 step and (START_STATE, s_3, s_5) after 2 steps.
@@ -20,13 +20,13 @@ class TwoStepEnv(Env[int, int]):
     """
     
     def __init__(self):
-        self.nS = 5
+        self.n_states = 5
         """Number of MDP states 0-3, plus one (START_STATE) as a starting state."""
 
         self.START_STATE = 4
         """The special starting state."""
 
-        self.nA = 4
+        self.n_actions = 4
         """Number of actions 0-3. Equal to the number of MDP states as an action is just a choice of next state."""
 
         self.obs: list[int] = []
@@ -48,8 +48,8 @@ class TwoStepEnv(Env[int, int]):
 
     @override
     def step(self, action: int) -> tuple[int, Reward, bool]:
-        if not (0 <= action and action < self.nA):
-            raise ValueError(f"action out of range: {action} not in [0,{self.nA})")
+        if not (0 <= action and action < self.n_actions):
+            raise ValueError(f"action out of range: {action} not in [0,{self.n_actions})")
         elif len(self.obs) == 1:
             # Next state is equivalent to the action index.
             self.obs.append(action)

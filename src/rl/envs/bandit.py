@@ -11,13 +11,13 @@ class BanditEnv(Env[int, int]):
     """
 
     def __init__(self):
-        self.nS = 1
+        self.n_states = 1
         """Number of states: only START_STATE."""
 
         self.START_STATE = 0
         """The special starting state, and the only observation."""
 
-        self.nA = 4
+        self.n_actions = 4
         """Number of actions 0-3."""
 
         self.done = True
@@ -28,8 +28,8 @@ class BanditEnv(Env[int, int]):
 
     @override
     def step(self, action: int) -> tuple[int, Reward, bool]:
-        if not (0 <= action and action < self.nA):
-            raise ValueError(f"action out of range: {action} not in [0,{self.nA})")
+        if not (0 <= action and action < self.n_actions):
+            raise ValueError(f"action out of range: {action} not in [0,{self.n_actions})")
         if self.done:
             raise RuntimeError("episode over, call reset()")
         self.done = True

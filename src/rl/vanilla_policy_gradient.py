@@ -18,12 +18,12 @@ class VanillaPolicyGradient(nn.Module):
 
 class TabularPolicy(Policy):
     # TODO: Implement the solution without a policy gradient.
-    def __init__(self, nS: int, nA: int):
+    def __init__(self, n_states: int, n_actions: int):
         super().__init__()
         # Initialize to zeros as the uniform distribution.
-        self.nS = nS
-        self.nA = nA
-        self.logits = torch.nn.Parameter(torch.zeros((nS, nA)))
+        self.n_states = n_states
+        self.n_actions = n_actions
+        self.logits = torch.nn.Parameter(torch.zeros((n_states, n_actions)))
     def forward(self, obs: torch.Tensor) -> torch.distributions.categorical.Categorical:
         """
         Takes a batch of observations and returns a distribution over actions, one for each.
@@ -34,8 +34,8 @@ class TabularPolicy(Policy):
         Output:
         - Categorical distribution of logits, [B]
         """
-        if not ((obs >= 0).all() and (obs < self.nS).all()):
-            raise ValueError(f"obs has a value not in [0, {self.nS}): {obs}")
+        if not ((obs >= 0).all() and (obs < self.n_states).all()):
+            raise ValueError(f"obs has a value not in [0, {self.n_states}): {obs}")
         
         # https://docs.pytorch.org/docs/2.15/distributions.html#torch.distributions.categorical.Categorical
         return torch.distributions.categorical.Categorical(logits=self.logits[obs])
@@ -70,7 +70,7 @@ BATCH_SIZE = 10 # How many episodes per epoch
 def train():
     #env = TwoStepEnv()
     env = BanditEnv()
-    policy = TabularPolicy(env.nS, env.nA)
+    policy = TabularPolicy(env.n_states, env.n_actions)
     optimizer = torch.optim.Adam(policy.parameters(), LEARNING_RATE)
     writer = SummaryWriter()
     for i in range(N_EPOCHS):
@@ -140,9 +140,9 @@ def train():
 
         # The softmax probabilities that this batch reports, on the latest policy, averaged across each obs in the batch.
         # batch_obs: [n_steps] (for the number of steps accumulated)
-        dist: torch.distributions.Categorical = policy(torch.as_tensor(batch_obs)) # [n_steps, nA]
-        probs = dist.probs.mean(dim=0).detach() # [n_steps, nA] -> [nA]
-        # Policy entropy: 0 is deterministic, ln(nA) is uniformly random.
+        dist: torch.distributions.Categorical = policy(torch.as_tensor(batch_obs)) # [n_steps, n_actions]
+        probs = dist.probs.mean(dim=0).detach() # [n_steps, n_actions] -> [n_actions]
+        # Policy entropy: 0 is deterministic, ln(n_actions) is uniformly random.
         entropy = dist.entropy().mean().item()
         # The running mean as we continue to add new values
         mean_ret = sum(batch_rets) / len(batch_rets)
