@@ -7,7 +7,7 @@ from gymnasium import spaces
 
 from src.rl.core import Env, Policy, Reward
 from src.rl.envs.bandit import BanditEnv
-from src.rl.envs.two_step import TwoStepEnv
+from src.rl.envs.sequence import SequenceEnv
 
 
 class VanillaPolicyGradient(nn.Module):
@@ -68,7 +68,6 @@ LEARNING_RATE = 1e-2
 N_EPOCHS = 100 # How many parameter updates to make
 BATCH_SIZE = 10 # How many episodes per epoch
 def train():
-    #env = TwoStepEnv()
     env = BanditEnv()
     policy = TabularPolicy(env.n_states, env.n_actions)
     optimizer = torch.optim.Adam(policy.parameters(), LEARNING_RATE)

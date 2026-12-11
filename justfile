@@ -5,7 +5,7 @@ vpg:
 test:
     uv run pytest -q -x --no-header --disable-warnings -p no:cacheprovider
 
-# forward args to pytest, e.g. `just pytest -s test/rl/envs -k two_step`
+# forward args to pytest, e.g. `just pytest -s test/rl/envs -k sequence`
 pytest *args:
     uv run pytest {{args}}
 
