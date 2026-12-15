@@ -6,6 +6,7 @@ dependencies = [
     "gymnasium>=1.4.0",
     "ipykernel>=7.4.0",
     "jupyter>=1.1.1",
+    "matplotlib>=3.11.2",
     "numpy>=2.5.5",
     "tensorboard>=2.22.0",
     "torch>=2.15.0",

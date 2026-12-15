@@ -1,6 +1,6 @@
 from typing import override
 
-from src.rl.core import Env, Reward
+from src.rl.core import Env, EnvRules, Reward
 
 
 class BanditEnv(Env[int, int]):
@@ -23,8 +23,15 @@ class BanditEnv(Env[int, int]):
         self.done = True
         """Whether reset() must be called before the next step()."""
 
-        self.RETURN = [1, 5, 2, 0]
+        self.RETURN = [1, 5, 3, 0]
         """RETURN[a] is the return after taking action a."""
+
+        self.P: EnvRules[int, int] = {
+            self.START_STATE: {
+                action: [(1.0, self.START_STATE, self.RETURN[action], True)] for action in range(self.n_actions)
+            }
+        }
+        """The rules of the env: from START_STATE, action a ends the episode with reward RETURN[a]."""
 
     @override
     def step(self, action: int) -> tuple[int, Reward, bool]:

@@ -7,7 +7,7 @@ import torch
 
 type Reward = float
 
-type Model[StateType] = dict[StateType, dict[int, list[tuple[float, StateType, Reward, bool]]]]
+type EnvRules[StateType, ActType] = dict[StateType, dict[ActType, list[tuple[float, StateType, Reward, bool]]]]
 """
 The rules of an env, in the same format as Gymnasium's FrozenLake:
 model[state][action] is a list of (probability, next_state, reward, terminated).

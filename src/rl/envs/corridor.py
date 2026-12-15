@@ -1,6 +1,7 @@
+import random
 from typing import override
 
-from src.rl.core import Env, Model, Reward
+from src.rl.core import Env, EnvRules, Reward
 
 type State = tuple[int, int]
 """(position, steps_taken). Both are needed, as the reward depends on the number of steps."""
@@ -8,23 +9,26 @@ type State = tuple[int, int]
 
 class CorridorEnv(Env[int, int]):
     """
-    A short corridor: start at position 0 and walk to the goal at the other end.
+    A short corridor: start at position 0 or 1 (equally likely) and walk to the goal at the other end.
 
         [0] - [1] - [2] - [3] - [4]
-        start                   goal
+        start start             goal
 
     The episode ends on reaching the goal, or after MAX_STEPS steps.
     Only reaching the goal gives reward, and getting there sooner gives more.
 
-    The optimal policy always goes right, for a return of 7.
+    The optimal policy always goes right, for a return of 7 from position 0 or 8 from position 1.
     """
 
     def __init__(self):
         self.n_states = 5
         """Number of positions 0-4."""
 
-        self.START_STATE = 0
+        self.LEFTMOST = 0
         """The leftmost position."""
+
+        self.START_STATES = [0, 1]
+        """The positions an episode can start from, each equally likely."""
 
         self.GOAL_STATE = self.n_states - 1
         """The rightmost position."""
@@ -35,7 +39,7 @@ class CorridorEnv(Env[int, int]):
         self.MAX_STEPS = 10
         """The episode is cut off after this many steps."""
 
-        self.P: Model[State] = {
+        self.P: EnvRules[State, int] = {
             (position, steps_taken): {
                 action: [(1.0, *self._transition((position, steps_taken), action))]
                 for action in range(self.n_actions)
@@ -45,7 +49,7 @@ class CorridorEnv(Env[int, int]):
         }
         """The rules of the env, for every non-terminal state. Deterministic, so each list has one outcome."""
 
-        self.position = self.START_STATE
+        self.position = self.START_STATES[0]
         self.steps_taken = 0
         self.done = True
         """Whether reset() must be called before the next step()."""
@@ -54,7 +58,7 @@ class CorridorEnv(Env[int, int]):
         """The next state, reward, and whether the episode ends, after taking action in state."""
         position, steps_taken = state
         move = 1 if action == 1 else -1
-        position = max(position + move, self.START_STATE)
+        position = max(position + move, self.LEFTMOST)
         steps_taken += 1
 
         at_goal = position == self.GOAL_STATE
@@ -73,7 +77,7 @@ class CorridorEnv(Env[int, int]):
 
     @override
     def reset(self) -> int:
-        self.position = self.START_STATE
+        self.position = random.choice(self.START_STATES)
         self.steps_taken = 0
         self.done = False
         return self.position

@@ -1,10 +1,10 @@
-from src.rl.core import Model, Reward
+from src.rl.core import EnvRules, Reward
 from src.rl.envs.corridor import CorridorEnv
 
 
-def value_iteration[S](
-    model: Model[S], gamma: float = 1.0, tolerance: float = 1e-8
-) -> tuple[dict[S, Reward], dict[S, int]]:
+def value_iteration[S, A](
+    model: EnvRules[S, A], gamma: float = 1.0, tolerance: float = 1e-8
+) -> tuple[dict[S, Reward], dict[S, A]]:
     """
     Solves an MDP exactly with dynamic programming, given its rules.
 
@@ -16,7 +16,7 @@ def value_iteration[S](
     """
     values: dict[S, Reward] = {state: 0.0 for state in model}
 
-    def q_value(state: S, action: int) -> Reward:
+    def q_value(state: S, action: A) -> Reward:
         return sum(
             prob * (reward + (0.0 if terminated else gamma * values[next_state]))
             for prob, next_state, reward, terminated in model[state][action]
@@ -42,8 +42,8 @@ def value_iteration[S](
 def main():
     env = CorridorEnv()
     values, policy = value_iteration(env.P)
-    start = (env.START_STATE, 0)
-    print(f"V*(start): {values[start]}")
+    for position in env.START_STATES:
+        print(f"V*(start at {position}): {values[(position, 0)]}")
 
     # Follow the optimal policy from the start.
     obs, done = env.reset(), False
