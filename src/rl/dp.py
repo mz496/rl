@@ -1,5 +1,5 @@
 from src.rl.core import EnvRules, Reward
-from src.rl.envs.corridor import CorridorEnv
+from src.rl.envs.gridworld_4x4 import GridworldEnv
 
 
 def value_iteration[S, A](
@@ -40,15 +40,17 @@ def value_iteration[S, A](
 
 
 def main():
-    env = CorridorEnv()
+    env = GridworldEnv()
     values, policy = value_iteration(env.P)
-    for position in env.START_STATES:
-        print(f"V*(start at {position}): {values[(position, 0)]}")
+    for row in range(env.SIZE):
+        cells = range(row * env.SIZE, (row + 1) * env.SIZE)
+        print(" ".join(f"{values.get(state, 0.0):5.1f}" for state in cells))
 
-    # Follow the optimal policy from the start.
+    # Follow the optimal policy from a random start.
     obs, done = env.reset(), False
+    print(f"start={obs}")
     while not done:
-        action = policy[(obs, env.steps_taken)]
+        action = policy[obs]
         obs, reward, done = env.step(action)
         print(f"action={action} -> position={obs} reward={reward}")
 
